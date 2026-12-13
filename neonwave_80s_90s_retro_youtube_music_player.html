@@ -1,0 +1,2149 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEONWAVE // 80s-90s YouTube & Supabase Deck</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Supabase JS SDK v2 -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@500;700;900&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================================
+       NEONWAVE RETRO THEME SYSTEM (80s & 90s PALETTES)
+       ========================================================================== */
+    :root, [data-theme="solaris"] {
+      --bg-primary: #120608;
+      --bg-secondary: #24090e;
+      --bg-panel: rgba(34, 9, 14, 0.88);
+      --accent-1: #ff2a2a;
+      --accent-2: #ffcc00;
+      --accent-3: #ff6a00;
+      --text-main: #fff5e6;
+      --text-muted: #d6a39c;
+      --border-glow: rgba(255, 180, 0, 0.45);
+      --grid-color: rgba(255, 60, 40, 0.25);
+      --sun-top: #ffe600;
+      --sun-bottom: #ff1e38;
+    }
+
+    [data-theme="miami"] {
+      --bg-primary: #0b031d;
+      --bg-secondary: #160736;
+      --bg-panel: rgba(24, 9, 54, 0.88);
+      --accent-1: #ff007f;
+      --accent-2: #00f5d4;
+      --accent-3: #b829ff;
+      --text-main: #f4f7ff;
+      --text-muted: #9e8ec7;
+      --border-glow: rgba(0, 245, 212, 0.45);
+      --grid-color: rgba(255, 0, 127, 0.28);
+      --sun-top: #ffea00;
+      --sun-bottom: #ff007f;
+    }
+
+    [data-theme="vhs"] {
+      --bg-primary: #060d09;
+      --bg-secondary: #0c1c12;
+      --bg-panel: rgba(12, 28, 18, 0.9);
+      --accent-1: #39ff14;
+      --accent-2: #ffb000;
+      --accent-3: #00e676;
+      --text-main: #d8ffdf;
+      --text-muted: #6ea87b;
+      --border-glow: rgba(57, 255, 20, 0.45);
+      --grid-color: rgba(57, 255, 20, 0.2);
+      --sun-top: #ffb000;
+      --sun-bottom: #39ff14;
+    }
+
+    [data-theme="winamp"] {
+      --bg-primary: #181a20;
+      --bg-secondary: #232730;
+      --bg-panel: rgba(35, 39, 48, 0.95);
+      --accent-1: #1d4ed8;
+      --accent-2: #00ff00;
+      --accent-3: #3b82f6;
+      --text-main: #00ff00;
+      --text-muted: #a1a1aa;
+      --border-glow: rgba(161, 161, 170, 0.55);
+      --grid-color: rgba(0, 255, 0, 0.14);
+      --sun-top: #00ff00;
+      --sun-bottom: #1d4ed8;
+    }
+
+    [data-theme="tokyo"] {
+      --bg-primary: #11051f;
+      --bg-secondary: #1e0a36;
+      --bg-panel: rgba(30, 10, 54, 0.88);
+      --accent-1: #f72585;
+      --accent-2: #ffd166;
+      --accent-3: #b5179e;
+      --text-main: #fff0f8;
+      --text-muted: #bfa3d1;
+      --border-glow: rgba(247, 37, 133, 0.48);
+      --grid-color: rgba(181, 23, 158, 0.26);
+      --sun-top: #ffd166;
+      --sun-bottom: #f72585;
+    }
+
+    * {
+      box-sizing: border-box;
+      scrollbar-width: thin;
+      scrollbar-color: var(--accent-1) var(--bg-primary);
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-primary);
+      color: var(--text-main);
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+      transition: background-color 0.35s ease, color 0.35s ease;
+    }
+
+    .font-display { font-family: 'Orbitron', sans-serif; }
+    .font-pixel { font-family: 'Press Start 2P', monospace; }
+    .font-vt { font-family: 'VT323', monospace; }
+
+    /* Retro Horizon & Perspective Grid */
+    .retro-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background: radial-gradient(circle at 50% 22%, var(--bg-secondary) 0%, var(--bg-primary) 75%);
+      overflow: hidden;
+    }
+
+    .retro-sun {
+      position: absolute;
+      top: 10%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, var(--sun-top) 0%, var(--sun-bottom) 100%);
+      box-shadow: 0 0 85px var(--accent-1), 0 0 140px var(--accent-2);
+      opacity: 0.3;
+      -webkit-mask-image: repeating-linear-gradient(
+        to bottom,
+        #000 0px,
+        #000 14px,
+        transparent 14px,
+        transparent 18px
+      );
+      mask-image: repeating-linear-gradient(
+        to bottom,
+        #000 0px,
+        #000 14px,
+        transparent 14px,
+        transparent 18px
+      );
+      pointer-events: none;
+    }
+
+    .retro-grid {
+      position: absolute;
+      bottom: -30%;
+      left: -50%;
+      width: 200%;
+      height: 75%;
+      background-image:
+        linear-gradient(to right, var(--grid-color) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px);
+      background-size: 48px 36px;
+      transform: perspective(420px) rotateX(68deg);
+      animation: gridMove 8s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes gridMove {
+      0% { background-position: 0 0; }
+      100% { background-position: 0 36px; }
+    }
+
+    /* CRT Scanlines Overlay */
+    .crt-scanlines::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 9998;
+      pointer-events: none;
+      background: linear-gradient(
+        rgba(18, 16, 16, 0) 50%,
+        rgba(0, 0, 0, 0.24) 50%
+      );
+      background-size: 100% 4px;
+    }
+
+    /* Neon Panels & Winamp Bevel Support */
+    .neon-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-glow);
+      box-shadow: 0 0 22px rgba(0, 0, 0, 0.6), inset 0 0 14px rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(10px);
+    }
+
+    [data-theme="winamp"] .neon-panel {
+      border: 2px outset #52525b;
+      box-shadow: 3px 3px 0px #09090b;
+    }
+
+    .neon-text {
+      text-shadow: 0 0 8px var(--accent-1), 0 0 20px var(--accent-2);
+    }
+
+    .neon-btn {
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-3));
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 0 14px var(--border-glow);
+      transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .neon-btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.12);
+      box-shadow: 0 0 22px var(--accent-2);
+    }
+
+    .neon-btn:active {
+      transform: translateY(1px);
+    }
+
+    .neon-outline-btn {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--border-glow);
+      color: var(--text-main);
+      transition: all 0.2s ease;
+    }
+
+    .neon-outline-btn:hover {
+      border-color: var(--accent-2);
+      box-shadow: 0 0 12px var(--border-glow);
+      color: var(--accent-2);
+    }
+
+    .neon-outline-btn.active {
+      background: var(--accent-1);
+      color: #fff;
+      border-color: var(--accent-2);
+      box-shadow: 0 0 14px var(--accent-1);
+    }
+
+    .neon-input {
+      background: rgba(0, 0, 0, 0.48);
+      border: 1px solid var(--border-glow);
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .neon-input:focus {
+      border-color: var(--accent-2);
+      box-shadow: 0 0 12px var(--border-glow);
+    }
+
+    /* Equalizer Bars Animation */
+    .eq-bar {
+      width: 4px;
+      background: linear-gradient(to top, var(--accent-1), var(--accent-2));
+      border-radius: 2px;
+      height: 6px;
+      transition: height 0.15s ease;
+    }
+
+    .playing .eq-bar:nth-child(1) { animation: eqBounce 0.55s infinite alternate; }
+    .playing .eq-bar:nth-child(2) { animation: eqBounce 0.4s infinite alternate 0.1s; }
+    .playing .eq-bar:nth-child(3) { animation: eqBounce 0.65s infinite alternate 0.2s; }
+    .playing .eq-bar:nth-child(4) { animation: eqBounce 0.45s infinite alternate 0.15s; }
+    .playing .eq-bar:nth-child(5) { animation: eqBounce 0.6s infinite alternate 0.05s; }
+
+    @keyframes eqBounce {
+      0% { height: 5px; }
+      100% { height: 24px; }
+    }
+
+    /* Range Slider Styling */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: rgba(255, 255, 255, 0.16);
+      height: 6px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--accent-2);
+      box-shadow: 0 0 10px var(--accent-1);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="crt-scanlines" data-theme="solaris">
+
+  <!-- Animated Retro Sun & Grid Background -->
+  <div class="retro-bg">
+    <div class="retro-sun"></div>
+    <div class="retro-grid"></div>
+  </div>
+
+  <!-- Toast Notification Box -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[9999] flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- ========================================================================
+       1. AUTHENTICATION SCREEN (SUPABASE LOGIN / REGISTER + DEMO FALLBACK)
+       ======================================================================== -->
+  <section id="auth-screen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="neon-panel rounded-2xl w-full max-w-md p-6 sm:p-8 relative overflow-hidden">
+      <div class="flex items-center justify-between mb-4">
+        <span id="auth-db-badge" class="text-[11px] font-vt tracking-wider px-2.5 py-0.5 rounded-full border" style="border-color: var(--accent-2); color: var(--accent-2);">
+          ● ПРОВЕРКА SUPABASE...
+        </span>
+        <button onclick="openSettingsModal()" class="neon-outline-btn px-2.5 py-1 rounded-lg text-xs font-display font-bold">
+          ⚙️ API & Supabase
+        </button>
+      </div>
+
+      <div class="text-center mb-5">
+        <div class="inline-block px-3 py-1 rounded-full text-[10px] font-pixel mb-2.5 border" style="border-color: var(--accent-2); color: var(--accent-2);">
+          YOUTUBE + SUPABASE // 1986
+        </div>
+        <h1 class="font-display text-3xl sm:text-4xl font-black tracking-wider neon-text">NEONWAVE</h1>
+        <p class="text-xs sm:text-sm mt-1.5" style="color: var(--text-muted);">
+          Ретро-стриминг на базе YouTube API и облачной базы Supabase. Создавай плейлисты и находи других слушателей!
+        </p>
+      </div>
+
+      <!-- Theme Switcher on Auth -->
+      <div class="flex items-center justify-center gap-1.5 mb-5 flex-wrap">
+        <button onclick="setTheme('solaris')" class="text-xs px-2.5 py-1 rounded-lg neon-outline-btn">☀️ Solaris 86</button>
+        <button onclick="setTheme('miami')" class="text-xs px-2.5 py-1 rounded-lg neon-outline-btn">🌴 Miami 84</button>
+        <button onclick="setTheme('vhs')" class="text-xs px-2.5 py-1 rounded-lg neon-outline-btn">📼 VHS CRT</button>
+        <button onclick="setTheme('winamp')" class="text-xs px-2.5 py-1 rounded-lg neon-outline-btn">💿 Winamp 98</button>
+        <button onclick="setTheme('tokyo')" class="text-xs px-2.5 py-1 rounded-lg neon-outline-btn">🌸 Tokyo 89</button>
+      </div>
+
+      <!-- Auth Tabs -->
+      <div class="grid grid-cols-2 gap-2 p-1 rounded-xl mb-5" style="background: rgba(0,0,0,0.45);">
+        <button id="tab-login-btn" onclick="switchAuthTab('login')" class="py-2 rounded-lg font-display text-xs font-bold neon-btn">ВХОД</button>
+        <button id="tab-register-btn" onclick="switchAuthTab('register')" class="py-2 rounded-lg font-display text-xs font-bold neon-outline-btn">РЕГИСТРАЦИЯ</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="login-form" onsubmit="handleSupabaseLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-display uppercase mb-1" style="color: var(--accent-2);">Email аккаунта</label>
+          <input id="login-email" type="email" required placeholder="pilot86@neonwave.io" class="neon-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-display uppercase mb-1" style="color: var(--accent-2);">Пароль</label>
+          <input id="login-password" type="password" required placeholder="••••••••" class="neon-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+        </div>
+        <button id="login-submit-btn" type="submit" class="neon-btn w-full py-3 rounded-xl font-display font-bold tracking-wider text-sm">
+          ▶ ВОЙТИ В ОБЛАЧНЫЙ ЭФИР
+        </button>
+      </form>
+
+      <!-- Register Form -->
+      <form id="register-form" onsubmit="handleSupabaseRegister(event)" class="space-y-3.5 hidden">
+        <div>
+          <label class="block text-xs font-display uppercase mb-1" style="color: var(--accent-2);">Уникальный @username</label>
+          <input id="reg-username" type="text" required placeholder="synth_rider88" oninput="this.value = this.value.toLowerCase().replace(/[^a-z0-9_]/g, '')" minlength="3" maxlength="20" class="neon-input w-full px-3.5 py-2 rounded-xl text-sm font-mono" />
+        </div>
+        <div>
+          <label class="block text-xs font-display uppercase mb-1" style="color: var(--accent-2);">Email</label>
+          <input id="reg-email" type="email" required placeholder="you@example.com" class="neon-input w-full px-3.5 py-2 rounded-xl text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-display uppercase mb-1" style="color: var(--accent-2);">Пароль (минимум 6 символов)</label>
+          <input id="reg-password" type="password" required minlength="6" placeholder="••••••" class="neon-input w-full px-3.5 py-2 rounded-xl text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-display uppercase mb-1" style="color: var(--accent-2);">Выбери ретро-аватар</label>
+          <div id="reg-avatar-picker" class="grid grid-cols-8 gap-1.5">
+            <button type="button" onclick="selectRegAvatar('☀️', this)" class="neon-outline-btn active py-1.5 rounded-lg text-base">☀️</button>
+            <button type="button" onclick="selectRegAvatar('🌴', this)" class="neon-outline-btn py-1.5 rounded-lg text-base">🌴</button>
+            <button type="button" onclick="selectRegAvatar('📼', this)" class="neon-outline-btn py-1.5 rounded-lg text-base">📼</button>
+            <button type="button" onclick="selectRegAvatar('🕶️', this)" class="neon-outline-btn py-1.5 rounded-lg text-base">🕶️</button>
+            <button type="button" onclick="selectRegAvatar('🚗', this)" class="neon-outline-btn py-1.5 rounded-lg text-base">🚗</button>
+            <button type="button" onclick="selectRegAvatar('👾', this)" class="neon-outline-btn py-1.5 rounded-lg text-base">👾</button>
+            <button type="button" onclick="selectRegAvatar('🎸', this)" class="neon-outline-btn py-1.5 rounded-lg text-base">🎸</button>
+            <button type="button" onclick="selectRegAvatar('🌆', this)" class="neon-outline-btn py-1.5 rounded-lg text-base">🌆</button>
+          </div>
+        </div>
+        <button id="reg-submit-btn" type="submit" class="neon-btn w-full py-3 rounded-xl font-display font-bold tracking-wider text-sm">
+          ✦ СОЗДАТЬ ПРОФИЛЬ В SUPABASE
+        </button>
+      </form>
+
+      <!-- Demo Fallback -->
+      <div class="mt-5 pt-4 border-t border-white/10 text-center space-y-2">
+        <p class="text-[11px]" style="color: var(--text-muted);">
+          Ещё не ввёл ключи Supabase? Можешь протестировать интерфейс локально:
+        </p>
+        <button onclick="enterDemoMode()" class="neon-outline-btn w-full py-2 rounded-xl text-xs font-display font-semibold">
+          ⚡ ДЕМО-РЕЖИМ БЕЗ SUPABASE
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       2. MAIN APPLICATION SHELL
+       ======================================================================== -->
+  <div id="app-screen" class="hidden min-h-screen flex flex-col pb-40">
+
+    <!-- Top Navigation Header -->
+    <header class="neon-panel sticky top-0 z-40 px-4 py-3 border-b">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+        <!-- Brand -->
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl flex items-center justify-center font-display font-black text-base shadow-lg" style="background: linear-gradient(135deg, var(--accent-1), var(--accent-2)); color:#000;">
+            NW
+          </div>
+          <div>
+            <h1 class="font-display font-black text-lg sm:text-xl tracking-wider neon-text leading-none">NEONWAVE</h1>
+            <span id="header-mode-subtitle" class="text-[10px] uppercase tracking-widest font-mono" style="color: var(--accent-2);">SUPABASE CLOUD + YOUTUBE</span>
+          </div>
+        </div>
+
+        <!-- Main Nav Tabs -->
+        <nav class="flex items-center gap-1.5 sm:gap-2 order-3 md:order-2 w-full md:w-auto justify-center">
+          <button onclick="switchView('search')" id="nav-search" class="neon-outline-btn active px-3 py-2 rounded-xl text-xs sm:text-sm font-display font-bold">
+            🔍 Поиск YT
+          </button>
+          <button onclick="switchView('playlists')" id="nav-playlists" class="neon-outline-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-display font-bold">
+            📼 Мои Плейлисты
+          </button>
+          <button onclick="switchView('community')" id="nav-community" class="neon-outline-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-display font-bold">
+            🌐 Люди / Юзеры
+          </button>
+        </nav>
+
+        <!-- Theme Selector, API/Supabase Config & Profile -->
+        <div class="flex items-center gap-2 order-2 md:order-3">
+          <select id="theme-select" onchange="setTheme(this.value, true)" class="neon-input px-2.5 py-1.5 rounded-xl text-xs font-display cursor-pointer" title="Выбор темы 80-х/90-х">
+            <option value="solaris">☀️ Solaris 86</option>
+            <option value="miami">🌴 Miami 84</option>
+            <option value="vhs">📼 VHS CRT</option>
+            <option value="winamp">💿 Winamp 98</option>
+            <option value="tokyo">🌸 Tokyo 89</option>
+          </select>
+
+          <button onclick="toggleScanlines()" class="neon-outline-btn p-2 rounded-xl text-xs" title="Вкл/Выкл CRT-сканлайны">
+            📺
+          </button>
+
+          <button onclick="openSettingsModal()" class="neon-outline-btn px-2.5 py-1.5 rounded-xl text-xs font-display font-bold flex items-center gap-1" title="Настройки API и Supabase">
+            ⚙️ <span class="hidden sm:inline">API & Supabase</span>
+          </button>
+
+          <button onclick="openProfileModal()" class="neon-btn px-3 py-1.5 rounded-xl text-xs font-display font-bold flex items-center gap-1.5">
+            <span id="header-avatar">☀️</span>
+            <span id="header-username">@user</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-7xl w-full mx-auto px-4 pt-6 flex-1">
+
+      <!-- Status & Netlify Export Strip -->
+      <div id="status-banner" class="neon-panel rounded-2xl p-3.5 mb-6 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="text-xl" id="status-banner-icon">📡</span>
+          <div>
+            <div class="text-xs sm:text-sm font-display font-bold" id="status-banner-title">Проверка подключения YouTube API и Supabase...</div>
+            <div class="text-xs" style="color: var(--text-muted);" id="status-banner-desc">
+              Настрой ключи в меню «⚙️ API & Supabase» и скачай готовый <code>index.html</code> для перетаскивания на Netlify!
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="openSettingsModal()" class="neon-outline-btn px-3 py-2 rounded-xl text-xs font-display font-bold">
+            ⚙️ Ключи
+          </button>
+          <button onclick="downloadNetlifyHtml()" class="neon-btn px-3.5 py-2 rounded-xl text-xs font-display font-bold" title="Скачать готовый index.html со вшитыми ключами для Netlify Drop">
+            ⬇ Скачать index.html для Netlify
+          </button>
+        </div>
+      </div>
+
+      <!-- ====================================================================
+           VIEW A: YOUTUBE SEARCH & DISCOVERY
+           ==================================================================== -->
+      <section id="view-search" class="space-y-6">
+        <div class="neon-panel rounded-2xl p-5">
+          <h2 class="font-display text-base sm:text-lg font-bold mb-3 flex items-center gap-2">
+            <span>📻</span> ПОИСК МУЗЫКИ ЧЕРЕЗ YOUTUBE DATA API v3
+          </h2>
+          <form onsubmit="handleSearchSubmit(event)" class="flex flex-col sm:flex-row gap-3">
+            <input
+              id="yt-search-input"
+              type="text"
+              placeholder="Название трека, артист или прямая ссылка YouTube (youtube.com/watch?v=...)..."
+              class="neon-input flex-1 px-4 py-3 rounded-xl text-sm sm:text-base"
+            />
+            <button type="submit" class="neon-btn px-6 py-3 rounded-xl font-display font-bold text-xs sm:text-sm tracking-wider">
+              НАЙТИ В YOUTUBE
+            </button>
+          </form>
+
+          <!-- Quick Retro Genre Presets -->
+          <div class="flex flex-wrap gap-2 mt-3">
+            <span class="text-xs self-center mr-1" style="color: var(--text-muted);">Волна эфира:</span>
+            <button onclick="quickSearch('80s synthwave retrowave')" class="neon-outline-btn px-3 py-1 rounded-full text-xs">☀️ 80s Synthwave</button>
+            <button onclick="quickSearch('90s eurodance classic hits')" class="neon-outline-btn px-3 py-1 rounded-full text-xs">💿 90s Eurodance</button>
+            <button onclick="quickSearch('vaporwave night drive')" class="neon-outline-btn px-3 py-1 rounded-full text-xs">🌴 Vaporwave</button>
+            <button onclick="quickSearch('80s italo disco')" class="neon-outline-btn px-3 py-1 rounded-full text-xs">📼 Italo Disco</button>
+            <button onclick="quickSearch('lofi synth chill radio')" class="neon-outline-btn px-3 py-1 rounded-full text-xs">🌙 Night Chill</button>
+          </div>
+        </div>
+
+        <!-- Search Results Grid -->
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 class="font-display text-xs sm:text-sm uppercase tracking-wider" style="color: var(--accent-2);" id="search-results-heading">
+              РЕКОМЕНДОВАННЫЕ КАССЕТЫ ЭФИРА
+            </h3>
+            <button onclick="playAllCurrentList()" class="neon-outline-btn px-3 py-1.5 rounded-xl text-xs font-display font-bold">
+              ▶ Играть все подряд
+            </button>
+          </div>
+          <div id="search-results-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           VIEW B: MY PLAYLISTS (SUPABASE SYNCED + DOWNLOADS)
+           ==================================================================== -->
+      <section id="view-playlists" class="hidden space-y-6">
+        <div class="neon-panel rounded-2xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <h2 class="font-display text-lg sm:text-xl font-bold flex items-center gap-2">
+              <span>📼</span> МОИ ОБЛАЧНЫЕ ПЛЕЙЛИСТЫ
+            </h2>
+            <p class="text-xs mt-1" style="color: var(--text-muted);">
+              Сохраняются в Supabase — доступны с любого устройства. Можно скачать на телефон/ПК в <code>.m3u</code> и <code>.json</code>.
+            </p>
+          </div>
+
+          <form onsubmit="createPlaylist(event)" class="flex flex-wrap gap-2">
+            <input id="new-playlist-name" type="text" required placeholder="Название нового плейлиста..." class="neon-input px-3.5 py-2 rounded-xl text-sm" />
+            <select id="new-playlist-visibility" class="neon-input px-3 py-2 rounded-xl text-sm">
+              <option value="public">🌍 Публичный</option>
+              <option value="private">🔒 Приватный</option>
+            </select>
+            <button type="submit" class="neon-btn px-4 py-2 rounded-xl font-display text-xs font-bold">
+              + СОЗДАТЬ
+            </button>
+          </form>
+        </div>
+
+        <div id="my-playlists-container" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
+      </section>
+
+      <!-- ====================================================================
+           VIEW C: COMMUNITY / FIND OTHER USERS IN SUPABASE
+           ==================================================================== -->
+      <section id="view-community" class="hidden space-y-6">
+        <div class="neon-panel rounded-2xl p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <h2 class="font-display text-lg sm:text-xl font-bold flex items-center gap-2">
+              <span>🌐</span> ЛЮДИ И ЮЗЕРЫ NEONWAVE
+            </h2>
+            <button onclick="loadCommunityUsers()" class="neon-outline-btn px-3 py-1.5 rounded-xl text-xs font-display">
+              ↻ Обновить список
+            </button>
+          </div>
+          <p class="text-xs mb-4" style="color: var(--text-muted);">
+            Ищи зарегистрированных пользователей по <b>@username</b>, открывай их публичные плейлисты, слушай или сохраняй себе!
+          </p>
+          <input
+            id="user-search-input"
+            type="text"
+            oninput="filterCommunityUsers()"
+            placeholder="Поиск по @username или описанию профиля..."
+            class="neon-input w-full px-4 py-3 rounded-xl text-sm sm:text-base"
+          />
+        </div>
+
+        <!-- Inspected User Public Profile Panel -->
+        <div id="inspected-user-panel" class="hidden neon-panel rounded-2xl p-6 border-2" style="border-color: var(--accent-2);">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-white/10">
+            <div class="flex items-center gap-3">
+              <span id="inspected-avatar" class="text-4xl">☀️</span>
+              <div>
+                <h3 id="inspected-username" class="font-display text-xl font-black neon-text">@username</h3>
+                <p id="inspected-bio" class="text-xs" style="color: var(--text-muted);"></p>
+              </div>
+            </div>
+            <button onclick="closeInspectedUser()" class="neon-outline-btn px-3 py-1.5 rounded-xl text-xs font-display">✕ Закрыть профиль</button>
+          </div>
+          <div id="inspected-user-playlists" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+
+        <div id="community-users-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+    </main>
+
+    <!-- ======================================================================
+         3. PERSISTENT BOTTOM RETRO DECK + DOCKED YOUTUBE MINI-MONITOR
+         ====================================================================== -->
+    <footer class="neon-panel fixed bottom-0 left-0 right-0 z-50 border-t px-3 sm:px-5 py-2.5">
+      <div class="max-w-7xl mx-auto flex flex-col gap-2">
+
+        <!-- Progress Scrubber Bar -->
+        <div class="flex items-center gap-3 text-xs font-mono">
+          <span id="time-current" class="w-10 text-right">0:00</span>
+          <input id="seek-bar" type="range" min="0" max="100" value="0" oninput="seekToPercent(this.value)" class="flex-1" />
+          <span id="time-total" class="w-10">0:00</span>
+        </div>
+
+        <div class="flex items-center justify-between gap-3">
+          <!-- Docked YouTube IFrame Monitor + Track Title -->
+          <div class="flex items-center gap-3 min-w-0 flex-1">
+            <!-- YouTube Player Container (ToS compliant & active in background) -->
+            <div id="yt-monitor-box" class="relative shrink-0 rounded-xl overflow-hidden border bg-black transition-all duration-300" style="width: 112px; height: 64px; border-color: var(--accent-2); box-shadow: 0 0 12px var(--border-glow);">
+              <div id="yt-player"></div>
+            </div>
+
+            <div class="min-w-0 flex-1">
+              <div id="player-title" class="font-display text-xs sm:text-sm font-bold truncate">Выберите трек в поиске или плейлисте</div>
+              <div id="player-artist" class="text-xs truncate" style="color: var(--text-muted);">YouTube Audio Deck • Фон и MediaSession активны</div>
+            </div>
+
+            <!-- Equalizer Bars -->
+            <div id="eq-visualizer" class="hidden lg:flex items-end gap-1 h-6 px-2">
+              <div class="eq-bar"></div>
+              <div class="eq-bar"></div>
+              <div class="eq-bar"></div>
+              <div class="eq-bar"></div>
+              <div class="eq-bar"></div>
+            </div>
+          </div>
+
+          <!-- Playback Transport Controls -->
+          <div class="flex items-center gap-1 sm:gap-2">
+            <button id="btn-shuffle" onclick="toggleShuffle()" class="neon-outline-btn p-2 rounded-xl text-xs sm:text-sm" title="Перемешать (Shuffle)">
+              🔀
+            </button>
+            <button onclick="playPrevious()" class="neon-outline-btn p-2 rounded-xl text-xs sm:text-sm" title="Предыдущий трек">
+              ⏮
+            </button>
+            <button id="btn-play-pause" onclick="togglePlayPause()" class="neon-btn w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center font-bold text-base" title="Играть / Пауза">
+              ▶
+            </button>
+            <button onclick="playNext()" class="neon-outline-btn p-2 rounded-xl text-xs sm:text-sm" title="Следующий трек">
+              ⏭
+            </button>
+            <button id="btn-repeat" onclick="toggleRepeat()" class="neon-outline-btn active p-2 rounded-xl text-xs sm:text-sm" title="Повтор (Все / Один / Выкл)">
+              🔁
+            </button>
+          </div>
+
+          <!-- Volume, Monitor Expand & Download Current Track -->
+          <div class="hidden md:flex items-center gap-2.5 flex-1 justify-end">
+            <button onclick="toggleMonitorSize()" class="neon-outline-btn px-2.5 py-1.5 rounded-xl text-xs font-display" title="Увеличить/уменьшить мини-экран YouTube">
+              🖥️ Экран
+            </button>
+            <button onclick="downloadCurrentTrackFile()" class="neon-outline-btn px-2.5 py-1.5 rounded-xl text-xs font-display" title="Скачать файл трека (.m3u)">
+              ⬇ Трек
+            </button>
+            <div class="flex items-center gap-1.5 w-24">
+              <span class="text-xs">🔊</span>
+              <input id="volume-slider" type="range" min="0" max="100" value="85" oninput="setVolume(this.value)" class="w-full" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ========================================================================
+       4. MODALS (SETTINGS: YOUTUBE API + SUPABASE, ADD TO PLAYLIST, PROFILE)
+       ======================================================================== -->
+
+  <!-- Settings Modal: YouTube API + Supabase + Netlify Export -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="neon-panel rounded-2xl max-w-xl w-full p-6 space-y-4 my-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-base sm:text-lg font-bold neon-text">⚙️ НАСТРОЙКИ YOUTUBE API & SUPABASE</h3>
+        <button onclick="closeModal('settings-modal')" class="neon-outline-btn px-2.5 py-1 rounded-lg text-xs">✕</button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-display uppercase mb-1" style="color: var(--accent-2);">1. YouTube Data API v3 Key</label>
+          <input id="cfg-yt-key" type="text" placeholder="AIzaSy..." class="neon-input w-full px-3.5 py-2 rounded-xl text-xs font-mono" />
+          <p class="text-[11px] mt-1" style="color: var(--text-muted);">Нужен для глобального поиска песен по YouTube.</p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-display uppercase mb-1" style="color: var(--accent-2);">2. Supabase Project URL</label>
+          <input id="cfg-sb-url" type="url" placeholder="https://xxxxxxxxxxxx.supabase.co" class="neon-input w-full px-3.5 py-2 rounded-xl text-xs font-mono" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-display uppercase mb-1" style="color: var(--accent-2);">3. Supabase Anon Public Key</label>
+          <input id="cfg-sb-key" type="text" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..." class="neon-input w-full px-3.5 py-2 rounded-xl text-xs font-mono" />
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-2 pt-2">
+        <button onclick="saveAllConfig()" class="neon-btn flex-1 py-2.5 rounded-xl font-display text-xs font-bold">
+          💾 СОХРАНИТЬ И ПОДКЛЮЧИТЬ
+        </button>
+        <button onclick="resetAllConfig()" class="neon-outline-btn px-4 py-2.5 rounded-xl font-display text-xs">
+          Сбросить
+        </button>
+      </div>
+
+      <div class="pt-4 border-t border-white/10 space-y-2">
+        <div class="font-display text-xs font-bold" style="color: var(--accent-2);">🚀 ГОТОВО ДЛЯ NETLIFY DROP:</div>
+        <p class="text-xs leading-relaxed" style="color: var(--text-muted);">
+          Когда ты нажмёшь кнопку ниже, скачается <code>index.html</code>, в который <b>уже вшиты</b> твои ключи Supabase и YouTube. Просто перетащи этот файл на <b>app.netlify.com/drop</b> — и сайт сразу заработает для всех пользователей!
+        </p>
+        <button onclick="downloadNetlifyHtml()" class="neon-outline-btn w-full py-2.5 rounded-xl font-display text-xs font-bold">
+          ⬇ СКАЧАТЬ INDEX.HTML СО ВШИТЫМИ КЛЮЧАМИ ДЛЯ NETLIFY
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Track to Playlist Modal -->
+  <div id="add-to-playlist-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="neon-panel rounded-2xl max-w-md w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-base font-bold neon-text">📼 ДОБАВИТЬ В ПЛЕЙЛИСТ</h3>
+        <button onclick="closeModal('add-to-playlist-modal')" class="neon-outline-btn px-2.5 py-1 rounded-lg text-xs">✕</button>
+      </div>
+      <div id="modal-track-preview" class="text-xs p-3 rounded-xl bg-black/45 border border-white/10"></div>
+      <div id="modal-playlist-choices" class="space-y-2 max-h-64 overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- User Profile Modal -->
+  <div id="profile-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="neon-panel rounded-2xl max-w-md w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-lg font-bold neon-text">👤 МОЙ ПРОФИЛЬ</h3>
+        <button onclick="closeModal('profile-modal')" class="neon-outline-btn px-2.5 py-1 rounded-lg text-xs">✕</button>
+      </div>
+
+      <div class="flex items-center gap-4 p-3.5 rounded-xl bg-black/45">
+        <span id="profile-modal-avatar" class="text-4xl">☀️</span>
+        <div class="min-w-0 flex-1">
+          <div id="profile-modal-username" class="font-display text-lg font-bold truncate" style="color: var(--accent-2);">@username</div>
+          <div id="profile-modal-email" class="text-xs truncate opacity-75">email</div>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-display uppercase mb-1" style="color: var(--accent-2);">Статус / О себе</label>
+        <div class="flex gap-2">
+          <input id="profile-bio-input" type="text" maxlength="100" class="neon-input flex-1 px-3 py-2 rounded-xl text-xs" />
+          <button onclick="saveProfileBio()" class="neon-btn px-3 py-2 rounded-xl text-xs font-display font-bold">ОК</button>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-display uppercase mb-1.5" style="color: var(--accent-2);">Сменить аватар</label>
+        <div class="grid grid-cols-8 gap-1.5">
+          <button onclick="updateProfileAvatar('☀️')" class="neon-outline-btn py-1.5 rounded-lg text-base">☀️</button>
+          <button onclick="updateProfileAvatar('🌴')" class="neon-outline-btn py-1.5 rounded-lg text-base">🌴</button>
+          <button onclick="updateProfileAvatar('📼')" class="neon-outline-btn py-1.5 rounded-lg text-base">📼</button>
+          <button onclick="updateProfileAvatar('🕶️')" class="neon-outline-btn py-1.5 rounded-lg text-base">🕶️</button>
+          <button onclick="updateProfileAvatar('🚗')" class="neon-outline-btn py-1.5 rounded-lg text-base">🚗</button>
+          <button onclick="updateProfileAvatar('👾')" class="neon-outline-btn py-1.5 rounded-lg text-base">👾</button>
+          <button onclick="updateProfileAvatar('🎸')" class="neon-outline-btn py-1.5 rounded-lg text-base">🎸</button>
+          <button onclick="updateProfileAvatar('🌆')" class="neon-outline-btn py-1.5 rounded-lg text-base">🌆</button>
+        </div>
+      </div>
+
+      <button onclick="handleLogout()" class="w-full py-2.5 rounded-xl font-display text-xs font-bold bg-red-600/85 hover:bg-red-600 text-white border border-red-400/40">
+        ВЫЙТИ ИЗ АККАУНТА
+      </button>
+    </div>
+  </div>
+
+  <!-- YouTube IFrame Player API -->
+  <script src="https://www.youtube.com/iframe_api"></script>
+
+  <script>
+    /* ==========================================================================
+       DEFAULT_CONFIG — ВПИШИ СЮДА КЛЮЧИ ПЕРЕД ЗАГРУЗКОЙ НА NETLIFY
+       (ИЛИ ВВЕДИ ИХ В ИНТЕРФЕЙСЕ И НАЖМИ "СКАЧАТЬ INDEX.HTML ДЛЯ NETLIFY")
+       ========================================================================== */
+    const DEFAULT_CONFIG = {
+      SUPABASE_URL: "",
+      SUPABASE_ANON_KEY: "",
+      YOUTUBE_API_KEY: ""
+    };
+
+    const LS_KEYS = {
+      SB_URL: "neonwave_sb_url",
+      SB_KEY: "neonwave_sb_key",
+      YT_KEY: "neonwave_yt_key",
+      THEME: "neonwave_theme"
+    };
+
+    function getActiveConfig() {
+      return {
+        SUPABASE_URL: (localStorage.getItem(LS_KEYS.SB_URL) || DEFAULT_CONFIG.SUPABASE_URL || "").trim(),
+        SUPABASE_ANON_KEY: (localStorage.getItem(LS_KEYS.SB_KEY) || DEFAULT_CONFIG.SUPABASE_ANON_KEY || "").trim(),
+        YOUTUBE_API_KEY: (localStorage.getItem(LS_KEYS.YT_KEY) || DEFAULT_CONFIG.YOUTUBE_API_KEY || "").trim()
+      };
+    }
+
+    /* ==========================================================================
+       1. CURATED RETRO YOUTUBE CATALOG (INSTANT PLAYBACK + SEARCH FALLBACK)
+       ========================================================================== */
+    const CURATED_YT_TRACKS = [
+      { id: "MV_3Dpw-BRY", title: "Kavinsky - Nightcall (Drive Original Movie Soundtrack)", channel: "KavinskyVEVO", thumb: "https://i.ytimg.com/vi/MV_3Dpw-BRY/hqdefault.jpg", tags: "80s synthwave retrowave night drive" },
+      { id: "rDBbaEjOLfg", title: "The Midnight - Sunset (Official Audio)", channel: "The Midnight", thumb: "https://i.ytimg.com/vi/rDBbaEjOLfg/hqdefault.jpg", tags: "80s synthwave sunset solaris" },
+      { id: "4xDzrJKXOOY", title: "synthwave radio 🌌 - beats to chill/game to", channel: "Lofi Girl", thumb: "https://i.ytimg.com/vi/4xDzrJKXOOY/hqdefault.jpg", tags: "80s synthwave radio chill" },
+      { id: "djV11Xbc914", title: "a-ha - Take On Me (Official Video)", channel: "a-ha", thumb: "https://i.ytimg.com/vi/djV11Xbc914/hqdefault.jpg", tags: "80s pop synthpop classic" },
+      { id: "eNvUS-6PTbs", title: "Modern Talking - Cheri Cheri Lady (Official Video)", channel: "Modern Talking", thumb: "https://i.ytimg.com/vi/eNvUS-6PTbs/hqdefault.jpg", tags: "80s italo disco retro pop" },
+      { id: "6Ejga4kJUts", title: "Haddaway - What Is Love (Official)", channel: "Haddaway", thumb: "https://i.ytimg.com/vi/6Ejga4kJUts/hqdefault.jpg", tags: "90s eurodance classic hits" },
+      { id: "y6120QOlsfU", title: "Darude - Sandstorm (Official Video)", channel: "Darude", thumb: "https://i.ytimg.com/vi/y6120QOlsfU/hqdefault.jpg", tags: "90s eurodance trance rave" },
+      { id: "9jK-NcRmVcw", title: "Europe - The Final Countdown (Official Video)", channel: "EuropeVEVO", thumb: "https://i.ytimg.com/vi/9jK-NcRmVcw/hqdefault.jpg", tags: "80s rock synth classic" },
+      { id: "jfKfPfyJRdk", title: "lofi hip hop radio 📚 beats to relax/study to", channel: "Lofi Girl", thumb: "https://i.ytimg.com/vi/jfKfPfyJRdk/hqdefault.jpg", tags: "lofi synth chill radio" }
+    ];
+
+    /* ==========================================================================
+       2. GLOBAL APPLICATION STATE
+       ========================================================================== */
+    let supabaseClient = null;
+    let ytPlayer = null;
+    let ytReady = false;
+    let progressTimer = null;
+    let selectedRegAvatar = "☀️";
+    let monitorExpanded = false;
+
+    const state = {
+      isDemoMode: false,
+      authUser: null,     // Supabase auth user object
+      profile: null,      // Row from public.neon_profiles
+      myPlaylists: [],    // Rows from public.neon_playlists
+      communityUsers: [], // All rows from public.neon_profiles
+      currentResults: [...CURATED_YT_TRACKS],
+      queue: [...CURATED_YT_TRACKS],
+      queueIndex: -1,
+      isPlaying: false,
+      shuffle: false,
+      repeatMode: "all",  // 'all' | 'one' | 'off'
+      pendingTrack: null
+    };
+
+    /* ==========================================================================
+       3. SUPABASE INITIALIZATION & AUTH FLOW
+       ========================================================================== */
+    function initSupabase() {
+      const cfg = getActiveConfig();
+      const badge = document.getElementById("auth-db-badge");
+      if (cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY && window.supabase) {
+        try {
+          supabaseClient = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+          if (badge) {
+            badge.textContent = "● SUPABASE ПОДКЛЮЧЁН";
+            badge.style.color = "#39ff14";
+            badge.style.borderColor = "#39ff14";
+          }
+          return true;
+        } catch (err) {
+          console.error("Supabase init error:", err);
+        }
+      }
+      supabaseClient = null;
+      if (badge) {
+        badge.textContent = "● НЕТ КЛЮЧЕЙ SUPABASE (НАЖМИ ⚙️)";
+        badge.style.color = "var(--accent-2)";
+      }
+      return false;
+    }
+
+    function switchAuthTab(tab) {
+      const isLogin = tab === "login";
+      document.getElementById("login-form").classList.toggle("hidden", !isLogin);
+      document.getElementById("register-form").classList.toggle("hidden", isLogin);
+      document.getElementById("tab-login-btn").className = isLogin
+        ? "py-2 rounded-lg font-display text-xs font-bold neon-btn"
+        : "py-2 rounded-lg font-display text-xs font-bold neon-outline-btn";
+      document.getElementById("tab-register-btn").className = !isLogin
+        ? "py-2 rounded-lg font-display text-xs font-bold neon-btn"
+        : "py-2 rounded-lg font-display text-xs font-bold neon-outline-btn";
+    }
+
+    function selectRegAvatar(emoji, btnEl) {
+      selectedRegAvatar = emoji;
+      document.querySelectorAll("#reg-avatar-picker button").forEach(b => b.classList.remove("active"));
+      btnEl.classList.add("active");
+    }
+
+    async function handleSupabaseRegister(e) {
+      e.preventDefault();
+      if (!supabaseClient) {
+        showToast("Сначала введи SUPABASE_URL и SUPABASE_ANON_KEY в настройках (⚙️)!", "warning");
+        openSettingsModal();
+        return;
+      }
+
+      const username = document.getElementById("reg-username").value.trim().toLowerCase().replace(/[^a-z0-9_]/g, "");
+      const email = document.getElementById("reg-email").value.trim();
+      const password = document.getElementById("reg-password").value;
+      const btn = document.getElementById("reg-submit-btn");
+
+      if (username.length < 3) {
+        showToast("Имя @username должно быть не короче 3 символов", "warning");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "⏳ СОЗДАНИЕ ПРОФИЛЯ...";
+
+      try {
+        // Check if username is already taken
+        const { data: existingUser } = await supabaseClient
+          .from("neon_profiles")
+          .select("username")
+          .eq("username", username)
+          .maybeSingle();
+
+        if (existingUser) {
+          throw new Error(`Имя @${username} уже занято! Выбери другое.`);
+        }
+
+        const { data, error } = await supabaseClient.auth.signUp({
+          email,
+          password,
+          options: {
+            data: { username, avatar: selectedRegAvatar }
+          }
+        });
+
+        if (error) throw error;
+
+        if (!data.session) {
+          showToast("Аккаунт создан! Подтверди Email (или отключи Confirm Email в Supabase) и войди.", "info");
+          switchAuthTab("login");
+          document.getElementById("login-email").value = email;
+          return;
+        }
+
+        // Insert profile row into public.neon_profiles
+        const { error: profErr } = await supabaseClient.from("neon_profiles").insert({
+          id: data.user.id,
+          username,
+          avatar: selectedRegAvatar,
+          theme: document.body.getAttribute("data-theme") || "solaris",
+          bio: "Слушаю ретро-волну на NeonWave"
+        });
+
+        if (profErr) throw profErr;
+
+        // Create starter playlist in Supabase
+        await supabaseClient.from("neon_playlists").insert({
+          owner_id: data.user.id,
+          owner_username: username,
+          title: "Solaris 86 Mix",
+          is_public: true,
+          tracks: [CURATED_YT_TRACKS[0], CURATED_YT_TRACKS[1]]
+        });
+
+        await loadUserSession(data.user);
+        showToast(`Добро пожаловать в NeonWave, @${username}!`, "success");
+      } catch (err) {
+        showToast(`Ошибка регистрации: ${err.message}`, "warning");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "✦ СОЗДАТЬ ПРОФИЛЬ В SUPABASE";
+      }
+    }
+
+    async function handleSupabaseLogin(e) {
+      e.preventDefault();
+      if (!supabaseClient) {
+        showToast("Сначала введи ключи Supabase в настройках (⚙️) или нажми Демо-режим!", "warning");
+        openSettingsModal();
+        return;
+      }
+
+      const email = document.getElementById("login-email").value.trim();
+      const password = document.getElementById("login-password").value;
+      const btn = document.getElementById("login-submit-btn");
+
+      btn.disabled = true;
+      btn.textContent = "⏳ ПОДКЛЮЧЕНИЕ...";
+
+      try {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        await loadUserSession(data.user);
+        showToast(`С возвращением, @${state.profile.username}!`, "success");
+      } catch (err) {
+        showToast(`Ошибка входа: ${err.message}`, "warning");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "▶ ВОЙТИ В ОБЛАЧНЫЙ ЭФИР";
+      }
+    }
+
+    async function loadUserSession(authUser) {
+      state.isDemoMode = false;
+      state.authUser = authUser;
+
+      let { data: profile, error } = await supabaseClient
+        .from("neon_profiles")
+        .select("*")
+        .eq("id", authUser.id)
+        .maybeSingle();
+
+      // Auto-create profile if missing (e.g. after email verification)
+      if (!profile) {
+        const fallbackUsername = (authUser.user_metadata?.username || authUser.email.split("@")[0])
+          .toLowerCase()
+          .replace(/[^a-z0-9_]/g, "")
+          .slice(0, 16) + "_" + Math.floor(10 + Math.random() * 89);
+
+        const newProf = {
+          id: authUser.id,
+          username: fallbackUsername,
+          avatar: authUser.user_metadata?.avatar || "☀️",
+          theme: "solaris",
+          bio: "Слушаю ретро-волну на NeonWave"
+        };
+        const { data: inserted, error: insErr } = await supabaseClient
+          .from("neon_profiles")
+          .insert(newProf)
+          .select()
+          .single();
+        if (insErr) throw insErr;
+        profile = inserted;
+      }
+
+      state.profile = profile;
+      if (profile.theme) setTheme(profile.theme, false);
+
+      enterMainApp();
+      await Promise.all([loadMyPlaylists(), loadCommunityUsers()]);
+    }
+
+    function enterDemoMode() {
+      state.isDemoMode = true;
+      state.authUser = { id: "demo-id", email: "demo@neonwave.local" };
+      state.profile = {
+        id: "demo-id",
+        username: "demo_pilot",
+        avatar: "☀️",
+        theme: document.body.getAttribute("data-theme") || "solaris",
+        bio: "Локальный демо-профиль (подключи Supabase для облака)"
+      };
+      state.myPlaylists = JSON.parse(localStorage.getItem("neonwave_demo_playlists") || "null") || [
+        {
+          id: "demo_pl_1",
+          owner_id: "demo-id",
+          owner_username: "demo_pilot",
+          title: "Solaris Sunset Drive",
+          is_public: true,
+          tracks: [CURATED_YT_TRACKS[0], CURATED_YT_TRACKS[1], CURATED_YT_TRACKS[3]]
+        }
+      ];
+      state.communityUsers = [state.profile];
+      enterMainApp();
+      renderMyPlaylists();
+      renderCommunityGrid(state.communityUsers);
+      showToast("Запущен локальный Демо-режим", "info");
+    }
+
+    async function handleLogout() {
+      if (supabaseClient && !state.isDemoMode) {
+        await supabaseClient.auth.signOut();
+      }
+      state.authUser = null;
+      state.profile = null;
+      state.myPlaylists = [];
+      closeModal("profile-modal");
+      document.getElementById("app-screen").classList.add("hidden");
+      document.getElementById("auth-screen").classList.remove("hidden");
+      showToast("Вы вышли из аккаунта", "info");
+    }
+
+    function enterMainApp() {
+      document.getElementById("auth-screen").classList.add("hidden");
+      document.getElementById("app-screen").classList.remove("hidden");
+
+      document.getElementById("header-username").textContent = `@${state.profile.username}`;
+      document.getElementById("header-avatar").textContent = state.profile.avatar || "☀️";
+      document.getElementById("header-mode-subtitle").textContent = state.isDemoMode
+        ? "DEMO MODE // YOUTUBE DECK"
+        : "SUPABASE CLOUD // YOUTUBE API";
+
+      updateStatusBanner();
+      renderTrackGrid(state.currentResults);
+    }
+
+    /* ==========================================================================
+       4. YOUTUBE IFRAME PLAYER API & BACKGROUND MEDIA SESSION
+       ========================================================================== */
+    window.onYouTubeIframeAPIReady = function () {
+      ytPlayer = new YT.Player("yt-player", {
+        height: "100%",
+        width: "100%",
+        videoId: CURATED_YT_TRACKS[0].id,
+        playerVars: {
+          autoplay: 0,
+          controls: 1,
+          modestbranding: 1,
+          rel: 0,
+          playsinline: 1
+        },
+        events: {
+          onReady: () => {
+            ytReady = true;
+            ytPlayer.setVolume(85);
+          },
+          onStateChange: onYTStateChange,
+          onError: () => {
+            showToast("Видео недоступно для встраивания, переключаю следующий трек...", "warning");
+            setTimeout(() => playNext(true), 900);
+          }
+        }
+      });
+    };
+
+    function onYTStateChange(event) {
+      if (event.data === YT.PlayerState.PLAYING) {
+        state.isPlaying = true;
+        document.getElementById("btn-play-pause").textContent = "⏸";
+        document.getElementById("eq-visualizer").classList.add("playing");
+        startProgressTimer();
+        if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "playing";
+      } else if (event.data === YT.PlayerState.PAUSED) {
+        state.isPlaying = false;
+        document.getElementById("btn-play-pause").textContent = "▶";
+        document.getElementById("eq-visualizer").classList.remove("playing");
+        if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "paused";
+      } else if (event.data === YT.PlayerState.ENDED) {
+        state.isPlaying = false;
+        document.getElementById("eq-visualizer").classList.remove("playing");
+        if (state.repeatMode === "one") {
+          ytPlayer.seekTo(0);
+          ytPlayer.playVideo();
+        } else {
+          playNext(true);
+        }
+      }
+    }
+
+    function playTrackFromQueue(index) {
+      if (!state.queue.length) return;
+      if (index < 0) index = state.queue.length - 1;
+      if (index >= state.queue.length) index = 0;
+
+      state.queueIndex = index;
+      const track = state.queue[index];
+
+      document.getElementById("player-title").textContent = track.title;
+      document.getElementById("player-artist").textContent = `${track.channel || "YouTube"} • Трек ${index + 1} из ${state.queue.length}`;
+      setupMediaSession(track);
+
+      if (ytReady && ytPlayer && typeof ytPlayer.loadVideoById === "function") {
+        ytPlayer.loadVideoById(track.id);
+      } else {
+        showToast("Загрузка YouTube-плеера, подождите секунду...", "info");
+      }
+    }
+
+    function playSingleTrack(track, listContext = null) {
+      if (listContext && listContext.length) {
+        state.queue = [...listContext];
+      } else if (!state.queue.some(t => t.id === track.id)) {
+        state.queue = [track, ...state.queue];
+      }
+      const idx = state.queue.findIndex(t => t.id === track.id);
+      playTrackFromQueue(idx >= 0 ? idx : 0);
+    }
+
+    function playAllCurrentList() {
+      if (!state.currentResults.length) return;
+      state.queue = [...state.currentResults];
+      playTrackFromQueue(0);
+      showToast(`Запущено подряд: ${state.queue.length} треков`, "success");
+    }
+
+    function togglePlayPause() {
+      if (!ytReady || !ytPlayer) return;
+      if (state.queueIndex === -1) {
+        playTrackFromQueue(0);
+        return;
+      }
+      const pState = ytPlayer.getPlayerState();
+      if (pState === YT.PlayerState.PLAYING) {
+        ytPlayer.pauseVideo();
+      } else {
+        ytPlayer.playVideo();
+      }
+    }
+
+    function playNext(auto = false) {
+      if (!state.queue.length) return;
+      if (state.shuffle && state.queue.length > 1) {
+        let rand;
+        do {
+          rand = Math.floor(Math.random() * state.queue.length);
+        } while (rand === state.queueIndex);
+        playTrackFromQueue(rand);
+        return;
+      }
+      const next = state.queueIndex + 1;
+      if (next >= state.queue.length) {
+        if (state.repeatMode === "all" || !auto) {
+          playTrackFromQueue(0);
+        } else {
+          showToast("Очередь треков завершена", "info");
+        }
+      } else {
+        playTrackFromQueue(next);
+      }
+    }
+
+    function playPrevious() {
+      if (!state.queue.length) return;
+      if (ytReady && ytPlayer && ytPlayer.getCurrentTime() > 4) {
+        ytPlayer.seekTo(0);
+        return;
+      }
+      playTrackFromQueue(state.queueIndex - 1);
+    }
+
+    function toggleShuffle() {
+      state.shuffle = !state.shuffle;
+      document.getElementById("btn-shuffle").classList.toggle("active", state.shuffle);
+      showToast(state.shuffle ? "🔀 Перемешивание ВКЛ" : "🔀 Перемешивание ВЫКЛ", "info");
+    }
+
+    function toggleRepeat() {
+      const modes = ["all", "one", "off"];
+      state.repeatMode = modes[(modes.indexOf(state.repeatMode) + 1) % modes.length];
+      const btn = document.getElementById("btn-repeat");
+      if (state.repeatMode === "all") {
+        btn.textContent = "🔁";
+        btn.classList.add("active");
+        showToast("Повтор: Весь плейлист", "info");
+      } else if (state.repeatMode === "one") {
+        btn.textContent = "🔂";
+        btn.classList.add("active");
+        showToast("Повтор: Один трек", "info");
+      } else {
+        btn.textContent = "🔁";
+        btn.classList.remove("active");
+        showToast("Повтор: Выключен", "info");
+      }
+    }
+
+    function setVolume(val) {
+      if (ytReady && ytPlayer) ytPlayer.setVolume(Number(val));
+    }
+
+    function seekToPercent(pct) {
+      if (!ytReady || !ytPlayer) return;
+      const dur = ytPlayer.getDuration() || 0;
+      if (dur > 0) ytPlayer.seekTo((pct / 100) * dur, true);
+    }
+
+    function startProgressTimer() {
+      clearInterval(progressTimer);
+      progressTimer = setInterval(() => {
+        if (!ytReady || !ytPlayer || typeof ytPlayer.getCurrentTime !== "function") return;
+        const cur = ytPlayer.getCurrentTime() || 0;
+        const dur = ytPlayer.getDuration() || 0;
+        document.getElementById("time-current").textContent = formatTime(cur);
+        document.getElementById("time-total").textContent = formatTime(dur);
+        if (dur > 0) {
+          document.getElementById("seek-bar").value = Math.min(100, (cur / dur) * 100);
+        }
+      }, 500);
+    }
+
+    function formatTime(s) {
+      s = Math.floor(s || 0);
+      return `${Math.floor(s / 60)}:${(s % 60) < 10 ? "0" : ""}${s % 60}`;
+    }
+
+    function toggleMonitorSize() {
+      monitorExpanded = !monitorExpanded;
+      const box = document.getElementById("yt-monitor-box");
+      if (monitorExpanded) {
+        box.style.width = "240px";
+        box.style.height = "135px";
+      } else {
+        box.style.width = "112px";
+        box.style.height = "64px";
+      }
+    }
+
+    function setupMediaSession(track) {
+      if ("mediaSession" in navigator) {
+        try {
+          navigator.mediaSession.metadata = new MediaMetadata({
+            title: track.title,
+            artist: track.channel || "YouTube",
+            album: "NeonWave 80s/90s",
+            artwork: [{ src: track.thumb || `https://i.ytimg.com/vi/${track.id}/hqdefault.jpg`, sizes: "480x360", type: "image/jpeg" }]
+          });
+          navigator.mediaSession.setActionHandler("play", () => togglePlayPause());
+          navigator.mediaSession.setActionHandler("pause", () => togglePlayPause());
+          navigator.mediaSession.setActionHandler("previoustrack", () => playPrevious());
+          navigator.mediaSession.setActionHandler("nexttrack", () => playNext());
+        } catch (e) {}
+      }
+    }
+
+    // Keep audio playing when switching browser tabs
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && state.isPlaying && ytReady && ytPlayer) {
+        setTimeout(() => {
+          if (ytPlayer.getPlayerState() !== YT.PlayerState.PLAYING) {
+            ytPlayer.playVideo();
+          }
+        }, 250);
+      }
+    });
+
+    /* ==========================================================================
+       5. YOUTUBE DATA API v3 SEARCH
+       ========================================================================== */
+    async function handleSearchSubmit(e) {
+      e.preventDefault();
+      const query = document.getElementById("yt-search-input").value.trim();
+      if (!query) return;
+      await searchYouTube(query);
+    }
+
+    function quickSearch(query) {
+      document.getElementById("yt-search-input").value = query;
+      searchYouTube(query);
+    }
+
+    async function searchYouTube(query) {
+      const cfg = getActiveConfig();
+      const heading = document.getElementById("search-results-heading");
+
+      // Direct YouTube URL or 11-char video ID paste support (0 quota cost!)
+      const ytMatch = query.match(/(?:v=|youtu\.be\/|shorts\/)([a-zA-Z0-9_-]{11})/) || (/^[a-zA-Z0-9_-]{11}$/.test(query) ? [null, query] : null);
+      if (ytMatch) {
+        const directTrack = {
+          id: ytMatch[1],
+          title: `YouTube Track [${ytMatch[1]}]`,
+          channel: "YouTube Direct Stream",
+          thumb: `https://i.ytimg.com/vi/${ytMatch[1]}/hqdefault.jpg`
+        };
+        state.currentResults = [directTrack, ...state.currentResults];
+        heading.textContent = `🔗 ТРЕК ЗАГРУЖЕН ПО ССЫЛКЕ YOUTUBE`;
+        renderTrackGrid(state.currentResults);
+        playSingleTrack(directTrack);
+        return;
+      }
+
+      if (cfg.YOUTUBE_API_KEY) {
+        heading.textContent = `⏳ ПОИСК В YOUTUBE API: "${query.toUpperCase()}"...`;
+        try {
+          const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoCategoryId=10&maxResults=15&q=${encodeURIComponent(query)}&key=${encodeURIComponent(cfg.YOUTUBE_API_KEY)}`;
+          const res = await fetch(url);
+          const data = await res.json();
+
+          if (!res.ok) {
+            throw new Error(data.error?.message || "Ошибка YouTube Data API v3 (проверь ключ или квоту)");
+          }
+
+          const tracks = (data.items || []).map(item => ({
+            id: item.id.videoId,
+            title: decodeHtml(item.snippet.title),
+            channel: item.snippet.channelTitle,
+            thumb: item.snippet.thumbnails?.high?.url || item.snippet.thumbnails?.default?.url
+          }));
+
+          state.currentResults = tracks;
+          heading.textContent = `📡 YOUTUBE API РЕЗУЛЬТАТЫ: "${query.toUpperCase()}" (${tracks.length})`;
+          renderTrackGrid(tracks);
+          showToast(`Найдено ${tracks.length} треков в YouTube!`, "success");
+          return;
+        } catch (err) {
+          showToast(`YouTube API: ${err.message}`, "warning");
+        }
+      } else {
+        showToast("Введи YouTube API Key в ⚙️ для глобального поиска (сейчас фильтр по ретро-каталогу)", "info");
+      }
+
+      const qLow = query.toLowerCase();
+      const filtered = CURATED_YT_TRACKS.filter(t =>
+        t.title.toLowerCase().includes(qLow) ||
+        t.channel.toLowerCase().includes(qLow) ||
+        t.tags.toLowerCase().includes(qLow)
+      );
+      state.currentResults = filtered.length ? filtered : CURATED_YT_TRACKS;
+      heading.textContent = filtered.length
+        ? `📼 КАТАЛОГ ЭФИРА: "${query.toUpperCase()}"`
+        : `📼 ПОПУЛЯРНЫЕ КАССЕТЫ (ВВЕДИ YOUTUBE API KEY ДЛЯ ПОИСКА ПО ВСЕМУ YOUTUBE)`;
+      renderTrackGrid(state.currentResults);
+    }
+
+    function renderTrackGrid(tracks) {
+      const grid = document.getElementById("search-results-grid");
+      grid.innerHTML = tracks.map(track => {
+        const safeTrack = JSON.stringify(track).replace(/'/g, "&#39;");
+        return `
+          <div class="neon-panel rounded-2xl p-3.5 flex flex-col justify-between gap-3 hover:border-yellow-400/70 transition">
+            <div class="flex gap-3">
+              <div class="relative w-24 h-20 rounded-xl overflow-hidden shrink-0 cursor-pointer group" onclick='playSingleTrack(${safeTrack}, state.currentResults)'>
+                <img src="${track.thumb}" alt="Cover" class="w-full h-full object-cover group-hover:scale-105 transition" onerror="this.src='https://placehold.co/160x120/24090e/ffcc00?text=YT'" />
+                <div class="absolute inset-0 bg-black/40 flex items-center justify-center opacity-90 group-hover:opacity-100">
+                  <span class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold" style="background:var(--accent-1); color:#fff;">▶</span>
+                </div>
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="font-display text-xs sm:text-sm font-bold line-clamp-2 leading-snug cursor-pointer hover:underline" onclick='playSingleTrack(${safeTrack}, state.currentResults)'>
+                  ${escapeHtml(track.title)}
+                </div>
+                <div class="text-xs mt-1 truncate" style="color: var(--text-muted);">${escapeHtml(track.channel)}</div>
+                <div class="text-[10px] font-mono mt-1 opacity-65">YT: ${track.id}</div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-1.5 pt-2 border-t border-white/10">
+              <button onclick='playSingleTrack(${safeTrack}, state.currentResults)' class="neon-btn px-3 py-1.5 rounded-lg text-xs font-display font-bold">
+                ▶ Играть
+              </button>
+              <div class="flex items-center gap-1.5">
+                <button onclick='openAddToPlaylistModal(${safeTrack})' class="neon-outline-btn px-2.5 py-1.5 rounded-lg text-xs font-display" title="Сохранить в плейлист">
+                  + Плейлист
+                </button>
+                <button onclick='downloadTrackM3U(${safeTrack})' class="neon-outline-btn px-2.5 py-1.5 rounded-lg text-xs font-display" title="Скачать файл трека (.m3u)">
+                  ⬇
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    /* ==========================================================================
+       6. PLAYLISTS (SUPABASE `neon_playlists` + DOWNLOADS)
+       ========================================================================== */
+    async function loadMyPlaylists() {
+      if (state.isDemoMode) {
+        renderMyPlaylists();
+        return;
+      }
+      if (!supabaseClient || !state.authUser) return;
+
+      const { data, error } = await supabaseClient
+        .from("neon_playlists")
+        .select("*")
+        .eq("owner_id", state.authUser.id)
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        showToast(`Ошибка загрузки плейлистов: ${error.message}`, "warning");
+        return;
+      }
+      state.myPlaylists = data || [];
+      renderMyPlaylists();
+    }
+
+    async function createPlaylist(e) {
+      e.preventDefault();
+      const input = document.getElementById("new-playlist-name");
+      const vis = document.getElementById("new-playlist-visibility").value === "public";
+      const title = input.value.trim();
+      if (!title) return;
+
+      if (state.isDemoMode) {
+        state.myPlaylists.unshift({
+          id: "demo_pl_" + Date.now(),
+          owner_id: "demo-id",
+          owner_username: state.profile.username,
+          title,
+          is_public: vis,
+          tracks: []
+        });
+        localStorage.setItem("neonwave_demo_playlists", JSON.stringify(state.myPlaylists));
+        input.value = "";
+        renderMyPlaylists();
+        showToast(`Плейлист "${title}" создан!`, "success");
+        return;
+      }
+
+      const { data, error } = await supabaseClient
+        .from("neon_playlists")
+        .insert({
+          owner_id: state.authUser.id,
+          owner_username: state.profile.username,
+          title,
+          is_public: vis,
+          tracks: []
+        })
+        .select()
+        .single();
+
+      if (error) {
+        showToast(`Ошибка создания: ${error.message}`, "warning");
+        return;
+      }
+
+      state.myPlaylists.unshift(data);
+      input.value = "";
+      renderMyPlaylists();
+      showToast(`Облачный плейлист "${title}" создан!`, "success");
+    }
+
+    async function togglePlaylistVisibility(plId) {
+      const pl = state.myPlaylists.find(p => p.id === plId);
+      if (!pl) return;
+      const nextVis = !pl.is_public;
+
+      if (state.isDemoMode) {
+        pl.is_public = nextVis;
+        localStorage.setItem("neonwave_demo_playlists", JSON.stringify(state.myPlaylists));
+        renderMyPlaylists();
+        return;
+      }
+
+      const { error } = await supabaseClient
+        .from("neon_playlists")
+        .update({ is_public: nextVis })
+        .eq("id", plId);
+
+      if (error) {
+        showToast(`Ошибка: ${error.message}`, "warning");
+        return;
+      }
+      pl.is_public = nextVis;
+      renderMyPlaylists();
+      showToast(nextVis ? "Плейлист теперь 🌍 Публичный" : "Плейлист теперь 🔒 Приватный", "info");
+    }
+
+    async function deletePlaylist(plId) {
+      if (state.isDemoMode) {
+        state.myPlaylists = state.myPlaylists.filter(p => p.id !== plId);
+        localStorage.setItem("neonwave_demo_playlists", JSON.stringify(state.myPlaylists));
+        renderMyPlaylists();
+        return;
+      }
+
+      const { error } = await supabaseClient
+        .from("neon_playlists")
+        .delete()
+        .eq("id", plId);
+
+      if (error) {
+        showToast(`Ошибка удаления: ${error.message}`, "warning");
+        return;
+      }
+      state.myPlaylists = state.myPlaylists.filter(p => p.id !== plId);
+      renderMyPlaylists();
+      showToast("Плейлист удалён из облака", "info");
+    }
+
+    async function removeTrackFromPlaylist(plId, idx) {
+      const pl = state.myPlaylists.find(p => p.id === plId);
+      if (!pl) return;
+      const updatedTracks = [...(pl.tracks || [])];
+      updatedTracks.splice(idx, 1);
+
+      if (state.isDemoMode) {
+        pl.tracks = updatedTracks;
+        localStorage.setItem("neonwave_demo_playlists", JSON.stringify(state.myPlaylists));
+        renderMyPlaylists();
+        return;
+      }
+
+      const { error } = await supabaseClient
+        .from("neon_playlists")
+        .update({ tracks: updatedTracks })
+        .eq("id", plId);
+
+      if (error) {
+        showToast(`Ошибка: ${error.message}`, "warning");
+        return;
+      }
+      pl.tracks = updatedTracks;
+      renderMyPlaylists();
+    }
+
+    function openAddToPlaylistModal(track) {
+      state.pendingTrack = track;
+      document.getElementById("modal-track-preview").innerHTML = `
+        <div class="font-bold">${escapeHtml(track.title)}</div>
+        <div class="opacity-75 mt-0.5">${escapeHtml(track.channel)}</div>
+      `;
+
+      const choices = document.getElementById("modal-playlist-choices");
+      if (!state.myPlaylists.length) {
+        choices.innerHTML = `<p class="text-xs text-center py-4">У тебя пока нет плейлистов. Перейди во вкладку «Мои Плейлисты» и создай первый!</p>`;
+      } else {
+        choices.innerHTML = state.myPlaylists.map(pl => `
+          <button onclick="confirmAddTrackToPlaylist('${pl.id}')" class="neon-outline-btn w-full p-3 rounded-xl text-left flex items-center justify-between">
+            <span class="font-display text-xs font-bold">📼 ${escapeHtml(pl.title)}</span>
+            <span class="text-xs opacity-75">${(pl.tracks || []).length} треков</span>
+          </button>
+        `).join("");
+      }
+      document.getElementById("add-to-playlist-modal").classList.remove("hidden");
+    }
+
+    async function confirmAddTrackToPlaylist(plId) {
+      const track = state.pendingTrack;
+      const pl = state.myPlaylists.find(p => p.id === plId);
+      if (!track || !pl) return;
+
+      const currentTracks = pl.tracks || [];
+      if (currentTracks.some(t => t.id === track.id)) {
+        showToast("Этот трек уже есть в плейлисте!", "info");
+        closeModal("add-to-playlist-modal");
+        return;
+      }
+
+      const updatedTracks = [...currentTracks, track];
+
+      if (state.isDemoMode) {
+        pl.tracks = updatedTracks;
+        localStorage.setItem("neonwave_demo_playlists", JSON.stringify(state.myPlaylists));
+        closeModal("add-to-playlist-modal");
+        renderMyPlaylists();
+        showToast(`Добавлено в "${pl.title}"!`, "success");
+        return;
+      }
+
+      const { error } = await supabaseClient
+        .from("neon_playlists")
+        .update({ tracks: updatedTracks })
+        .eq("id", plId);
+
+      if (error) {
+        showToast(`Ошибка сохранения: ${error.message}`, "warning");
+        return;
+      }
+
+      pl.tracks = updatedTracks;
+      closeModal("add-to-playlist-modal");
+      renderMyPlaylists();
+      showToast(`Трек сохранён в "${pl.title}"!`, "success");
+    }
+
+    function playPlaylistObj(pl, shuffled = false) {
+      const tracks = pl.tracks || [];
+      if (!tracks.length) {
+        showToast("В плейлисте пока нет треков", "warning");
+        return;
+      }
+      state.queue = [...tracks];
+      if (shuffled) {
+        state.shuffle = true;
+        document.getElementById("btn-shuffle").classList.add("active");
+        playTrackFromQueue(Math.floor(Math.random() * state.queue.length));
+      } else {
+        playTrackFromQueue(0);
+      }
+      showToast(`▶ Играет: ${pl.title}`, "success");
+    }
+
+    function renderMyPlaylists() {
+      const container = document.getElementById("my-playlists-container");
+      if (!state.myPlaylists.length) {
+        container.innerHTML = `
+          <div class="neon-panel rounded-2xl p-8 text-center col-span-full">
+            <div class="text-3xl mb-2">📼</div>
+            <div class="font-display font-bold">Плейлистов пока нет</div>
+            <p class="text-xs mt-1" style="color: var(--text-muted);">Создай свой первый облачный плейлист выше!</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = state.myPlaylists.map(pl => {
+        const tracks = pl.tracks || [];
+        const safePl = JSON.stringify(pl).replace(/'/g, "&#39;");
+        return `
+          <div class="neon-panel rounded-2xl p-5 flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/10">
+                <div>
+                  <h3 class="font-display text-base font-bold" style="color: var(--accent-2);">📼 ${escapeHtml(pl.title)}</h3>
+                  <span class="text-xs" style="color: var(--text-muted);">${tracks.length} треков • ${pl.is_public ? "🌍 Публичный" : "🔒 Приватный"}</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button onclick='playPlaylistObj(${safePl}, false)' class="neon-btn px-3 py-1.5 rounded-lg text-xs font-display font-bold" title="Играть подряд">▶ Подряд</button>
+                  <button onclick='playPlaylistObj(${safePl}, true)' class="neon-outline-btn px-2.5 py-1.5 rounded-lg text-xs" title="Перемешать">🔀</button>
+                  <button onclick='downloadPlaylistFiles(${safePl})' class="neon-outline-btn px-2.5 py-1.5 rounded-lg text-xs font-display font-bold" title="Скачать плейлист (.m3u + .json)">⬇ Скачать</button>
+                  <button onclick="togglePlaylistVisibility('${pl.id}')" class="neon-outline-btn px-2 py-1.5 rounded-lg text-xs" title="Видимость">${pl.is_public ? "🌍" : "🔒"}</button>
+                  <button onclick="deletePlaylist('${pl.id}')" class="neon-outline-btn px-2 py-1.5 rounded-lg text-xs text-red-400" title="Удалить">🗑</button>
+                </div>
+              </div>
+
+              <div class="mt-3 space-y-2 max-h-64 overflow-y-auto pr-1">
+                ${tracks.length ? tracks.map((t, i) => {
+                  const safeT = JSON.stringify(t).replace(/'/g, "&#39;");
+                  return `
+                    <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-black/35 hover:bg-black/55 transition">
+                      <div class="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer" onclick='playSingleTrack(${safeT}, (${safePl}).tracks)'>
+                        <span class="text-xs font-mono opacity-60 w-5">${i + 1}.</span>
+                        <img src="${t.thumb}" class="w-9 h-9 rounded-lg object-cover shrink-0" />
+                        <div class="min-w-0">
+                          <div class="text-xs font-bold truncate">${escapeHtml(t.title)}</div>
+                          <div class="text-[11px] truncate opacity-70">${escapeHtml(t.channel)}</div>
+                        </div>
+                      </div>
+                      <div class="flex items-center gap-1">
+                        <button onclick='downloadTrackM3U(${safeT})' class="neon-outline-btn px-2 py-1 rounded text-[11px]" title="Скачать трек">⬇</button>
+                        <button onclick="removeTrackFromPlaylist('${pl.id}', ${i})" class="neon-outline-btn px-2 py-1 rounded text-[11px] text-red-400" title="Убрать">✕</button>
+                      </div>
+                    </div>
+                  `;
+                }).join("") : `<div class="text-xs py-4 text-center opacity-60">Добавляй песни из вкладки «Поиск YT»</div>`}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    /* ==========================================================================
+       7. COMMUNITY / DISCOVER OTHER USERS IN SUPABASE
+       ========================================================================== */
+    async function loadCommunityUsers() {
+      if (state.isDemoMode || !supabaseClient) {
+        renderCommunityGrid(state.communityUsers);
+        return;
+      }
+
+      const { data, error } = await supabaseClient
+        .from("neon_profiles")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(60);
+
+      if (error) {
+        showToast(`Ошибка загрузки пользователей: ${error.message}`, "warning");
+        return;
+      }
+      state.communityUsers = data || [];
+      filterCommunityUsers();
+    }
+
+    function filterCommunityUsers() {
+      const q = (document.getElementById("user-search-input")?.value || "").toLowerCase().replace(/^@/, "").trim();
+      const filtered = state.communityUsers.filter(u =>
+        u.username.toLowerCase().includes(q) ||
+        (u.bio || "").toLowerCase().includes(q)
+      );
+      renderCommunityGrid(filtered);
+    }
+
+    function renderCommunityGrid(usersList) {
+      const grid = document.getElementById("community-users-grid");
+      if (!usersList.length) {
+        grid.innerHTML = `<div class="neon-panel rounded-2xl p-6 text-center col-span-full text-sm">Пользователи не найдены.</div>`;
+        return;
+      }
+
+      grid.innerHTML = usersList.map(u => {
+        const isMe = state.profile && state.profile.id === u.id;
+        return `
+          <div class="neon-panel rounded-2xl p-5 flex flex-col justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl bg-black/45 border shrink-0" style="border-color: var(--accent-2);">
+                ${u.avatar || "☀️"}
+              </div>
+              <div class="min-w-0">
+                <div class="font-display font-bold text-base truncate" style="color: var(--accent-2);">
+                  @${escapeHtml(u.username)} ${isMe ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-white/15 text-white">ВЫ</span>' : ""}
+                </div>
+                <div class="text-xs line-clamp-1" style="color: var(--text-muted);">${escapeHtml(u.bio || "Слушатель NeonWave")}</div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-3 border-t border-white/10">
+              <span class="text-[11px] font-mono opacity-75">Тема: ${(u.theme || "solaris").toUpperCase()}</span>
+              <button onclick="inspectCommunityUser('${u.id}')" class="neon-btn px-3.5 py-1.5 rounded-xl text-xs font-display font-bold">
+                Смотреть плейлисты
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function inspectCommunityUser(userId) {
+      const targetUser = state.communityUsers.find(u => u.id === userId);
+      if (!targetUser) return;
+
+      const panel = document.getElementById("inspected-user-panel");
+      const container = document.getElementById("inspected-user-playlists");
+      document.getElementById("inspected-avatar").textContent = targetUser.avatar || "☀️";
+      document.getElementById("inspected-username").textContent = `@${targetUser.username}`;
+      document.getElementById("inspected-bio").textContent = targetUser.bio || "Участник NeonWave";
+      container.innerHTML = `<div class="text-xs py-4 col-span-full">⏳ Загрузка публичных плейлистов...</div>`;
+      panel.classList.remove("hidden");
+      panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+      let playlists = [];
+      if (state.isDemoMode) {
+        playlists = state.myPlaylists.filter(p => p.is_public);
+      } else {
+        const { data, error } = await supabaseClient
+          .from("neon_playlists")
+          .select("*")
+          .eq("owner_id", userId)
+          .eq("is_public", true)
+          .order("created_at", { ascending: false });
+
+        if (error) {
+          container.innerHTML = `<div class="text-xs text-red-400 col-span-full">Ошибка: ${escapeHtml(error.message)}</div>`;
+          return;
+        }
+        playlists = data || [];
+      }
+
+      if (!playlists.length) {
+        container.innerHTML = `<div class="text-xs opacity-70 col-span-full py-4">У @${escapeHtml(targetUser.username)} пока нет публичных плейлистов.</div>`;
+        return;
+      }
+
+      container.innerHTML = playlists.map(pl => {
+        const safePl = JSON.stringify(pl).replace(/'/g, "&#39;");
+        const tracks = pl.tracks || [];
+        return `
+          <div class="p-4 rounded-xl bg-black/45 border border-white/10 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="font-display text-sm font-bold" style="color: var(--accent-2);">📼 ${escapeHtml(pl.title)}</div>
+                <div class="text-xs opacity-75">${tracks.length} треков</div>
+              </div>
+              <div class="flex gap-1.5">
+                <button onclick='playPlaylistObj(${safePl}, false)' class="neon-btn px-2.5 py-1 rounded-lg text-xs font-display font-bold">▶ Слушать</button>
+                <button onclick='clonePlaylistToSupabase(${safePl})' class="neon-outline-btn px-2.5 py-1 rounded-lg text-xs font-display" title="Сохранить копию себе">💾 Себе</button>
+                <button onclick='downloadPlaylistFiles(${safePl})' class="neon-outline-btn px-2 py-1 rounded-lg text-xs" title="Скачать файл плейлиста">⬇</button>
+              </div>
+            </div>
+            <div class="space-y-1 max-h-40 overflow-y-auto">
+              ${tracks.map((t, i) => {
+                const safeT = JSON.stringify(t).replace(/'/g, "&#39;");
+                return `
+                  <div class="text-xs py-1.5 px-2 rounded bg-white/5 flex items-center justify-between gap-2 cursor-pointer hover:bg-white/10" onclick='playSingleTrack(${safeT}, (${safePl}).tracks)'>
+                    <span class="truncate">${i + 1}. ${escapeHtml(t.title)}</span>
+                    <span>▶</span>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function closeInspectedUser() {
+      document.getElementById("inspected-user-panel").classList.add("hidden");
+    }
+
+    async function clonePlaylistToSupabase(sourcePl) {
+      const newTitle = `${sourcePl.title} (от @${sourcePl.owner_username})`;
+      if (state.isDemoMode) {
+        state.myPlaylists.unshift({
+          id: "demo_clone_" + Date.now(),
+          owner_id: "demo-id",
+          owner_username: state.profile.username,
+          title: newTitle,
+          is_public: true,
+          tracks: [...(sourcePl.tracks || [])]
+        });
+        localStorage.setItem("neonwave_demo_playlists", JSON.stringify(state.myPlaylists));
+        showToast(`Плейлист скопирован в твои плейлисты!`, "success");
+        return;
+      }
+
+      const { data, error } = await supabaseClient
+        .from("neon_playlists")
+        .insert({
+          owner_id: state.authUser.id,
+          owner_username: state.profile.username,
+          title: newTitle,
+          is_public: true,
+          tracks: [...(sourcePl.tracks || [])]
+        })
+        .select()
+        .single();
+
+      if (error) {
+        showToast(`Ошибка копирования: ${error.message}`, "warning");
+        return;
+      }
+      state.myPlaylists.unshift(data);
+      showToast(`Плейлист "${sourcePl.title}" сохранён в твой аккаунт!`, "success");
+    }
+
+    /* ==========================================================================
+       8. DEVICE DOWNLOADS (.M3U / .JSON) & NETLIFY SELF-EXPORT
+       ========================================================================== */
+    function triggerFileDownload(filename, content, mime = "text/plain;charset=utf-8") {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function cleanFileName(name) {
+      return (name || "neonwave").replace(/[^a-zA-Z0-9а-яА-ЯёЁ _-]/g, "").trim().replace(/\s+/g, "_") || "neonwave";
+    }
+
+    function downloadTrackM3U(track) {
+      const m3u = `#EXTM3U\n#EXTINF:-1,${track.title}\nhttps://www.youtube.com/watch?v=${track.id}\n`;
+      triggerFileDownload(`${cleanFileName(track.title)}.m3u`, m3u, "audio/x-mpegurl");
+      showToast(`Скачан файл трека: ${track.title}.m3u`, "success");
+    }
+
+    function downloadCurrentTrackFile() {
+      if (state.queueIndex < 0 || !state.queue[state.queueIndex]) {
+        showToast("Сначала запусти любой трек!", "warning");
+        return;
+      }
+      downloadTrackM3U(state.queue[state.queueIndex]);
+    }
+
+    function downloadPlaylistFiles(pl) {
+      const tracks = pl.tracks || [];
+      if (!tracks.length) {
+        showToast("Плейлист пуст", "warning");
+        return;
+      }
+      let m3u = "#EXTM3U\n";
+      tracks.forEach(t => {
+        m3u += `#EXTINF:-1,${t.title}\nhttps://www.youtube.com/watch?v=${t.id}\n`;
+      });
+      triggerFileDownload(`${cleanFileName(pl.title)}_NeonWave.m3u`, m3u, "audio/x-mpegurl");
+
+      const jsonStr = JSON.stringify({
+        app: "NeonWave",
+        owner: `@${pl.owner_username}`,
+        playlist: pl.title,
+        exportedAt: new Date().toISOString(),
+        tracks
+      }, null, 2);
+
+      setTimeout(() => {
+        triggerFileDownload(`${cleanFileName(pl.title)}_NeonWave.json`, jsonStr, "application/json");
+      }, 300);
+
+      showToast(`Плейлист "${pl.title}" скачан (.m3u + .json)!`, "success");
+    }
+
+    function downloadNetlifyHtml() {
+      const cfg = getActiveConfig();
+      let htmlSource = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      // Inject active keys directly into DEFAULT_CONFIG inside exported file
+      const configBlock = `const DEFAULT_CONFIG = {\n      SUPABASE_URL: ${JSON.stringify(cfg.SUPABASE_URL)},\n      SUPABASE_ANON_KEY: ${JSON.stringify(cfg.SUPABASE_ANON_KEY)},\n      YOUTUBE_API_KEY: ${JSON.stringify(cfg.YOUTUBE_API_KEY)}\n    };`;
+      htmlSource = htmlSource.replace(/const DEFAULT_CONFIG = \{[\s\S]*?\};/, configBlock);
+
+      triggerFileDownload("index.html", htmlSource, "text/html;charset=utf-8");
+      showToast("Готовый index.html скачан! Перетащи его на app.netlify.com/drop", "success");
+    }
+
+    /* ==========================================================================
+       9. SETTINGS, PROFILE UPDATES, THEMES & NAVIGATION HELPERS
+       ========================================================================== */
+    function openSettingsModal() {
+      const cfg = getActiveConfig();
+      document.getElementById("cfg-yt-key").value = cfg.YOUTUBE_API_KEY;
+      document.getElementById("cfg-sb-url").value = cfg.SUPABASE_URL;
+      document.getElementById("cfg-sb-key").value = cfg.SUPABASE_ANON_KEY;
+      document.getElementById("settings-modal").classList.remove("hidden");
+    }
+
+    async function saveAllConfig() {
+      const yt = document.getElementById("cfg-yt-key").value.trim();
+      const sbUrl = document.getElementById("cfg-sb-url").value.trim();
+      const sbKey = document.getElementById("cfg-sb-key").value.trim();
+
+      if (yt) localStorage.setItem(LS_KEYS.YT_KEY, yt);
+      else localStorage.removeItem(LS_KEYS.YT_KEY);
+
+      if (sbUrl) localStorage.setItem(LS_KEYS.SB_URL, sbUrl);
+      else localStorage.removeItem(LS_KEYS.SB_URL);
+
+      if (sbKey) localStorage.setItem(LS_KEYS.SB_KEY, sbKey);
+      else localStorage.removeItem(LS_KEYS.SB_KEY);
+
+      const sbOk = initSupabase();
+      updateStatusBanner();
+      closeModal("settings-modal");
+      showToast(sbOk ? "Настройки сохранены и Supabase подключён!" : "Настройки сохранены!", "success");
+
+      if (sbOk && !state.authUser) {
+        const { data } = await supabaseClient.auth.getSession();
+        if (data?.session?.user) {
+          await loadUserSession(data.session.user);
+        }
+      }
+    }
+
+    function resetAllConfig() {
+      localStorage.removeItem(LS_KEYS.YT_KEY);
+      localStorage.removeItem(LS_KEYS.SB_URL);
+      localStorage.removeItem(LS_KEYS.SB_KEY);
+      document.getElementById("cfg-yt-key").value = "";
+      document.getElementById("cfg-sb-url").value = "";
+      document.getElementById("cfg-sb-key").value = "";
+      initSupabase();
+      updateStatusBanner();
+      showToast("Ключи очищены", "info");
+    }
+
+    function updateStatusBanner() {
+      const cfg = getActiveConfig();
+      const title = document.getElementById("status-banner-title");
+      const desc = document.getElementById("status-banner-desc");
+      if (!title) return;
+
+      const ytStatus = cfg.YOUTUBE_API_KEY ? "✅ YouTube API активен" : "⚠️ Нет YouTube API Key";
+      const sbStatus = (cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY && !state.isDemoMode)
+        ? "✅ Supabase Cloud активен"
+        : "⚠️ Локальный/Демо режим";
+
+      title.textContent = `${ytStatus}  •  ${sbStatus}`;
+      desc.innerHTML = (cfg.YOUTUBE_API_KEY && cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY)
+        ? 'Всё готово! Нажми <b>«⬇ Скачать index.html для Netlify»</b>, чтобы залить сайт со вшитыми ключами.'
+        : 'Нажми <b>«⚙️ Ключи»</b>, вставь ключи YouTube API и Supabase, затем скачай <code>index.html</code> для Netlify.';
+    }
+
+    function openProfileModal() {
+      if (!state.profile) return;
+      document.getElementById("profile-modal-avatar").textContent = state.profile.avatar || "☀️";
+      document.getElementById("profile-modal-username").textContent = `@${state.profile.username}`;
+      document.getElementById("profile-modal-email").textContent = state.authUser?.email || "";
+      document.getElementById("profile-bio-input").value = state.profile.bio || "";
+      document.getElementById("profile-modal").classList.remove("hidden");
+    }
+
+    async function updateProfileAvatar(emoji) {
+      if (!state.profile) return;
+      state.profile.avatar = emoji;
+      document.getElementById("header-avatar").textContent = emoji;
+      document.getElementById("profile-modal-avatar").textContent = emoji;
+
+      if (!state.isDemoMode && supabaseClient) {
+        await supabaseClient.from("neon_profiles").update({ avatar: emoji }).eq("id", state.authUser.id);
+        loadCommunityUsers();
+      }
+      showToast(`Аватар обновлён: ${emoji}`, "success");
+    }
+
+    async function saveProfileBio() {
+      if (!state.profile) return;
+      const newBio = document.getElementById("profile-bio-input").value.trim();
+      state.profile.bio = newBio;
+
+      if (!state.isDemoMode && supabaseClient) {
+        const { error } = await supabaseClient.from("neon_profiles").update({ bio: newBio }).eq("id", state.authUser.id);
+        if (error) {
+          showToast(`Ошибка: ${error.message}`, "warning");
+          return;
+        }
+        loadCommunityUsers();
+      }
+      showToast("Статус профиля сохранён!", "success");
+    }
+
+    async function setTheme(themeName, persistToCloud = false) {
+      document.body.setAttribute("data-theme", themeName);
+      localStorage.setItem(LS_KEYS.THEME, themeName);
+      const sel = document.getElementById("theme-select");
+      if (sel) sel.value = themeName;
+
+      if (persistToCloud && state.profile && !state.isDemoMode && supabaseClient) {
+        state.profile.theme = themeName;
+        await supabaseClient.from("neon_profiles").update({ theme: themeName }).eq("id", state.authUser.id);
+      }
+    }
+
+    function toggleScanlines() {
+      document.body.classList.toggle("crt-scanlines");
+      showToast(document.body.classList.contains("crt-scanlines") ? "📺 CRT-сканлайны ВКЛ" : "📺 CRT-сканлайны ВЫКЛ", "info");
+    }
+
+    function switchView(view) {
+      ["search", "playlists", "community"].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle("hidden", v !== view);
+        document.getElementById(`nav-${v}`).classList.toggle("active", v === view);
+      });
+      if (view === "playlists") loadMyPlaylists();
+      if (view === "community") loadCommunityUsers();
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add("hidden");
+    }
+
+    function showToast(msg, type = "info") {
+      const box = document.getElementById("toast-container");
+      const el = document.createElement("div");
+      el.className = "neon-panel px-4 py-2.5 rounded-xl text-xs font-display shadow-lg pointer-events-auto transition-all";
+      el.style.borderColor = type === "success" ? "var(--accent-2)" : "var(--accent-1)";
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        setTimeout(() => el.remove(), 300);
+      }, 3400);
+    }
+
+    function decodeHtml(str) {
+      const txt = document.createElement("textarea");
+      txt.innerHTML = str;
+      return txt.value;
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    /* ==========================================================================
+       10. BOOTSTRAP ON PAGE LOAD
+       ========================================================================== */
+    window.addEventListener("DOMContentLoaded", async () => {
+      const savedTheme = localStorage.getItem(LS_KEYS.THEME) || "solaris";
+      setTheme(savedTheme, false);
+
+      const sbReady = initSupabase();
+      if (sbReady) {
+        const { data } = await supabaseClient.auth.getSession();
+        if (data?.session?.user) {
+          await loadUserSession(data.session.user);
+        }
+      }
+    });
+  </script>
+</body>
+</html>
